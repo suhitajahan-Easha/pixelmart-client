@@ -1,4 +1,3 @@
-
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 
@@ -19,6 +18,12 @@ export const auth = betterAuth({
         type: ["buyer", "seller", "admin"],
         required: false,
         defaultValue: "buyer",
+        input: false,
+      },
+      status: {
+        type: ["active", "blocked"],
+        required: false,
+        defaultValue: "active",
         input: false,
       },
     },
