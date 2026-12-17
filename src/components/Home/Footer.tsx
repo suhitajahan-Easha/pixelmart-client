@@ -8,7 +8,7 @@ import {
 
 const quickLinks = [
   { name: "Home", href: "/" },
-  { name: "Explore Products", href: "/explore" },
+  { name: "Explore Products", href: "/explore-product" },
   { name: "Become a Seller", href: "/become-a-seller" },
   { name: "Contact", href: "/contact" },
 ];

@@ -166,7 +166,7 @@ import {
 
 const links = [
   { name: "Home", href: "/" },
-  { name: "Explore Products", href: "/explore" },
+  { name: "Explore Products", href: "/explore-product" },
   { name: "Become a Seller", href: "/become-a-seller" },
 ];
 

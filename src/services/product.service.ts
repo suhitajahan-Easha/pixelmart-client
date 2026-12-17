@@ -6,7 +6,7 @@ export interface Product {
   category: string;
   thumbnail: string;
   regularPrice: number;
-  discountPrice?: number;
+  discountPrice?: number | null;
   status: "pending" | "approved" | "rejected" | "archived";
   sellerId: string;
   createdAt: string;
@@ -128,3 +128,54 @@ export const deleteAdminProduct = async (
 
   return response;
 };
+
+
+export interface PublicProductFilters {
+  search?: string;
+  category?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  fileType?: string;
+  sort?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface PublicProduct extends Product {
+  fileType: string;
+  fileSize: number;
+  seller?: {
+    name: string;
+  };
+}
+
+export interface ProductPagination {
+  currentPage: number;
+  totalPages: number;
+  totalProducts: number;
+  limit: number;
+}
+
+export interface PublicProductResponse {
+  products: PublicProduct[];
+  pagination: ProductPagination;
+}
+
+export const getPublicProducts = async (
+  filters: PublicProductFilters
+) => {
+  const params = new URLSearchParams();
+
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value !== undefined && value !== "") {
+      params.set(key, String(value));
+    }
+  });
+
+  const response = await apiFetch<PublicProductResponse>(
+    `/products?${params.toString()}`
+  );
+
+  return response.data;
+};
+
