@@ -37,7 +37,12 @@ export default function ProductCard({ product }: ProductCardProps) {
         </div>
 
         <div className="flex items-center justify-between text-xs text-gray-400">
-          <span>{product.seller?.name || "Unknown Seller"}</span>
+          <Link
+            href={`/seller/${product.sellerId}`}
+            className="text-gray-400 transition hover:text-purple-400"
+          >
+            {product.seller?.name || "Unknown Seller"}
+          </Link>
           <span>{product.fileType}</span>
         </div>
 

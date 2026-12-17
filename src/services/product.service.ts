@@ -13,6 +13,7 @@ export interface Product {
   sales?: number;
   rating?: number;
   rejectionReason?: string;
+  updatedAt?: string;
 
   // Additional product details
   shortDescription: string;
@@ -179,3 +180,12 @@ export const getPublicProducts = async (
   return response.data;
 };
 
+export const getPublicProductById = async (
+  productId: string
+) => {
+  const response = await apiFetch<PublicProduct>(
+    `/products/${productId}`
+  );
+
+  return response.data;
+};

@@ -1,5 +1,6 @@
 
 import { apiFetch } from "@/lib/api";
+import type { PublicProduct } from "./product.service";
 
 export type UserRole = "buyer" | "seller" | "admin";
 export type UserStatus = "active" | "blocked";
@@ -12,6 +13,24 @@ export interface User {
   status: UserStatus;
   createdAt: string;
 }
+export interface PublicSeller {
+  _id: string;
+  name: string;
+}
+
+export interface PublicSellerProfile {
+  seller: PublicSeller;
+  totalProducts: number;
+  products: PublicProduct[];
+}
+// Get public seller profile
+export const getPublicSellerProfile = async (sellerId: string) => {
+  const response = await apiFetch<PublicSellerProfile>(
+    `/sellers/${sellerId}`
+  );
+
+  return response.data;
+};
 
 // Get all users
 export const getAllUsers = async () => {
