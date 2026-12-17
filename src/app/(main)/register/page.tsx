@@ -1,10 +1,12 @@
 
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Camera, Loader2, UserRound, X } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { uploadImage } from "@/components/shared/imagebb";
 import { toast } from "react-toastify";
 
 export default function RegisterPage() {
@@ -12,6 +14,29 @@ export default function RegisterPage() {
 
   const [errors, setErrors] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+  const [image, setImage] = useState("");
+  const [uploading, setUploading] = useState(false);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleImageChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setUploading(true);
+      const url = await uploadImage(file);
+      setImage(url);
+      toast.success("Profile photo uploaded.");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to upload image."
+      );
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
 
   const handleSignUp = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -49,6 +74,7 @@ export default function RegisterPage() {
         name,
         email,
         password,
+        image: image || undefined,
         callbackURL: "/login",
       });
 
@@ -105,6 +131,71 @@ export default function RegisterPage() {
           </div>
 
           <form onSubmit={handleSignUp} className="space-y-5">
+
+            {/* Profile Photo (optional) */}
+            <div className="flex flex-col items-center gap-3 sm:flex-row">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#8B5CF6]/40 bg-[#2D1B69]">
+                {image ? (
+                  <img
+                    src={image}
+                    alt="Profile preview"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <UserRound size={32} className="text-[#C4B5FD]" />
+                )}
+              </div>
+
+              <div className="text-center sm:text-left">
+                <p className="text-sm font-medium text-gray-200">
+                  Profile Photo{" "}
+                  <span className="font-normal text-gray-500">(optional)</span>
+                </p>
+                <p className="mt-1 text-xs text-gray-400">
+                  Upload an image up to 5MB.
+                </p>
+
+                <div className="mt-2 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    className="hidden"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploading || loading}
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#8B5CF6]/40 bg-[#2D1B69] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#3B2580] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {uploading ? (
+                      <Loader2 size={14} className="animate-spin" />
+                    ) : (
+                      <Camera size={14} />
+                    )}
+                    {uploading
+                      ? "Uploading..."
+                      : image
+                        ? "Change Photo"
+                        : "Choose Photo"}
+                  </button>
+
+                  {image && (
+                    <button
+                      type="button"
+                      onClick={() => setImage("")}
+                      disabled={uploading || loading}
+                      className="inline-flex items-center gap-1 rounded-lg bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-gray-300 transition hover:bg-white/[0.1] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <X size={14} />
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
 
             {/* Name and Email */}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -180,10 +271,14 @@ export default function RegisterPage() {
             {/* Submit Button */}
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || uploading}
               className="w-full rounded-lg bg-[#8B5CF6] py-3.5 text-sm font-semibold text-white transition hover:bg-[#7C3AED] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {loading ? "Creating Account..." : "Create Account →"}
+              {loading
+                ? "Creating Account..."
+                : uploading
+                  ? "Uploading Image..."
+                  : "Create Account →"}
             </button>
           </form>
 
