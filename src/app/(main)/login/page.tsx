@@ -25,11 +25,10 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const { error } = await authClient.signIn.email({
+      const { data, error } = await authClient.signIn.email({
         email,
         password,
         rememberMe,
-        callbackURL: "/",
       });
 
       if (error) {
@@ -37,8 +36,16 @@ export default function LoginPage() {
         return;
       }
 
+      const role = data?.user?.role ?? "buyer";
+      const dashboardPath =
+        role === "admin"
+          ? "/dashboard/admin"
+          : role === "seller"
+            ? "/dashboard/seller"
+            : "/dashboard/buyer";
+
       toast.success("Login successful!");
-      router.push("/");
+      router.replace(dashboardPath);
       router.refresh();
     } catch {
       toast.error("Something went wrong. Please try again.");

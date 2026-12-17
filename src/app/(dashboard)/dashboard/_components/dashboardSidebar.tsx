@@ -469,7 +469,7 @@ const menuItemsByRole: Record<Role, MenuItem[]> = {
     {
       id: "profile",
       name: "My Profile",
-      url: "/admin/profile",
+      url: "/dashboard/admin/profile",
       icon: UserRound,
     },
   ],
