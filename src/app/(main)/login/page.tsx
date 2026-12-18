@@ -36,17 +36,39 @@ export default function LoginPage() {
         return;
       }
 
-      const role = data?.user?.role ?? "buyer";
-      const dashboardPath =
-        role === "admin"
-          ? "/dashboard/admin"
-          : role === "seller"
-            ? "/dashboard/seller"
-            : "/dashboard/buyer";
+      // const role = data?.user?.role ?? "buyer";
+      // const dashboardPath =
+      //   role === "admin"
+      //     ? "/dashboard/admin"
+      //     : role === "seller"
+      //       ? "/dashboard/seller"
+      //       : "/dashboard/buyer";
 
-      toast.success("Login successful!");
-      router.replace(dashboardPath);
-      router.refresh();
+      // toast.success("Login successful!");
+      // router.replace(dashboardPath);
+      // router.refresh();
+     const role = data?.user?.role ?? "buyer";
+
+     const dashboardPath =
+       role === "admin"
+         ? "/dashboard/admin"
+         : role === "seller"
+           ? "/dashboard/seller"
+           : "/dashboard/buyer";
+
+     const callbackURL = new URLSearchParams(window.location.search).get(
+       "callbackURL",
+     );
+
+     const redirectPath =
+       callbackURL?.startsWith("/") && !callbackURL.startsWith("//")
+         ? callbackURL
+         : dashboardPath;
+
+     toast.success("Login successful!");
+     router.replace(redirectPath);
+     router.refresh();
+
     } catch {
       toast.error("Something went wrong. Please try again.");
     } finally {

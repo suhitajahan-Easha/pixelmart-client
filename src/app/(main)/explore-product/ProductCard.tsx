@@ -1,6 +1,11 @@
+"use client";
+
+import Link from "next/link";
+import { motion } from "framer-motion";
 
 import { PublicProduct } from "@/services/product.service";
-import Link from "next/link";
+
+const MotionLink = motion.create(Link);
 
 interface ProductCardProps {
   product: PublicProduct;
@@ -12,7 +17,14 @@ export default function ProductCard({ product }: ProductCardProps) {
     product.discountPrice < product.regularPrice;
 
   return (
-    <div className="group overflow-hidden rounded-xl border border-white/10 bg-[#151522] transition hover:border-purple-500/50">
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.35, ease: "easeOut" }}
+      whileHover={{ y: -4 }}
+      className="group overflow-hidden rounded-xl border border-white/10 bg-[#151522] transition-colors hover:border-purple-500/50"
+    >
       {/* Product Thumbnail */}
       <div className="aspect-[5/4] overflow-hidden bg-[#202030]">
         <img
@@ -68,13 +80,15 @@ export default function ProductCard({ product }: ProductCardProps) {
         {/* Rating placeholder until Review module exists */}
         <p className="text-xs text-gray-500">Not rated yet</p>
 
-        <Link
+        <MotionLink
           href={`/explore-product/${product._id}`}
-          className="rounded-lg bg-purple-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-purple-700"
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          className="rounded-lg bg-purple-600 px-4 py-2 text-center text-sm font-medium text-white transition-colors hover:bg-purple-700"
         >
           View Details
-        </Link>
+        </MotionLink>
       </div>
-    </div>
+    </motion.div>
   );
 }

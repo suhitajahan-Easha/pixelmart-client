@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 
 import {
   getPublicProducts,
@@ -75,17 +76,23 @@ export default function ExploreProductsPage() {
     <main className="min-h-screen bg-[#0B0B12] px-4 py-10 text-white sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl px-5 space-y-8">
         {/* Page Heading */}
-        <div className="space-y-2">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.4, ease: "easeOut" }}
+          className="space-y-2"
+        >
           <h1 className="text-3xl font-bold sm:text-4xl">
             Explore Digital Products
           </h1>
           <p className="text-sm text-gray-400 sm:text-base">
             Discover quality digital products for your next project.
           </p>
-        </div>
+        </motion.div>
 
         {/* Search */}
-        <input
+        <motion.input
           type="text"
           value={search}
           onChange={(e) => {
@@ -94,10 +101,20 @@ export default function ExploreProductsPage() {
           }}
           placeholder="Search products by name or description..."
           className="w-full rounded-xl border border-white/10 bg-[#151522] px-4 py-3 text-sm outline-none focus:border-purple-500"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.4, ease: "easeOut", delay: 0.05 }}
         />
 
         {/* Filters */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <motion.div
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.4, ease: "easeOut", delay: 0.1 }}
+        >
           <input
             type="text"
             value={category}
@@ -150,10 +167,16 @@ export default function ExploreProductsPage() {
           >
             Clear Filters
           </button>
-        </div>
+        </motion.div>
 
         {/* Products Heading and Sorting */}
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <motion.div
+          className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.4, ease: "easeOut", delay: 0.15 }}
+        >
           <div>
             <h2 className="text-xl font-semibold">All Products</h2>
             <p className="text-sm text-gray-400">
@@ -174,7 +197,7 @@ export default function ExploreProductsPage() {
             <option value="price_desc">Price: High to Low</option>
             <option value="popular">Best Selling / Most Popular</option>
           </select>
-        </div>
+        </motion.div>
 
         {/* Product Grid */}
         {loading ? (
