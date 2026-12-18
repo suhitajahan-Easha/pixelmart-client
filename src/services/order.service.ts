@@ -1,3 +1,4 @@
+
 import { apiFetch } from "@/lib/api";
 
 export interface CreateOrderItem {
@@ -9,6 +10,7 @@ export interface CreateOrderPayload {
   buyerId: string;
   items: CreateOrderItem[];
 }
+
 export interface CreatedOrder {
   _id: string;
   buyerId: string;
@@ -41,6 +43,44 @@ export interface BuyerOrder {
     validationDate?: string;
   };
 }
+
+// Admin Order
+export interface AdminOrder extends BuyerOrder {
+  buyer?: {
+    name: string;
+    email: string;
+  };
+}
+
+// Seller Sales
+export interface SellerSale {
+  _id: string;
+  createdAt: string;
+  orderStatus: "pending" | "completed" | "cancelled";
+  product: {
+    productId: string;
+    productName: string;
+    thumbnail: string;
+    quantity: number;
+    finalPrice: number;
+  };
+  grossSale: number;
+  commission: number;
+  netEarnings: number;
+}
+
+// Seller Earnings
+export interface SellerEarnings {
+  summary: {
+    totalGrossSales: number;
+    totalCommission: number;
+    totalNetEarnings: number;
+    totalSales: number;
+  };
+  history: SellerSale[];
+}
+
+// Existing functions - unchanged
 export const createOrder = async (payload: CreateOrderPayload) => {
   const response = await apiFetch<CreatedOrder>("/orders", {
     method: "POST",
@@ -65,11 +105,46 @@ export const checkProductPurchase = async (
   return response.data.purchased;
 };
 
-
-
 export const getBuyerOrders = async (buyerId: string) => {
   const response = await apiFetch<BuyerOrder[]>(
     `/orders/buyer/${buyerId}`
+  );
+
+  return response.data;
+};
+
+// New function: Admin - Get All Orders
+export const getAllOrders = async (
+  search?: string,
+  status?: string
+) => {
+  const params = new URLSearchParams();
+
+  if (search) params.set("search", search);
+  if (status) params.set("status", status);
+
+  const query = params.toString();
+
+  const response = await apiFetch<AdminOrder[]>(
+    `/orders/admin/all${query ? `?${query}` : ""}`
+  );
+
+  return response.data;
+};
+
+// New function: Seller - Get Sales
+export const getSellerSales = async (sellerId: string) => {
+  const response = await apiFetch<SellerSale[]>(
+    `/orders/seller/${sellerId}/sales`
+  );
+
+  return response.data;
+};
+
+// New function: Seller - Get Earnings
+export const getSellerEarnings = async (sellerId: string) => {
+  const response = await apiFetch<SellerEarnings>(
+    `/orders/seller/${sellerId}/earnings`
   );
 
   return response.data;
