@@ -189,3 +189,18 @@ export const getPublicProductById = async (
 
   return response.data;
 };
+
+export const downloadProduct = async (
+  productId: string,
+  buyerId: string
+) => {
+  const response = await apiFetch<{ downloadUrl: string }>(
+    `/products/${productId}/download`,
+    {
+      method: "POST",
+      body: JSON.stringify({ buyerId }),
+    }
+  );
+
+  return response.data;
+};
