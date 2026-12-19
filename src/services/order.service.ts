@@ -141,10 +141,44 @@ export const getSellerSales = async (sellerId: string) => {
   return response.data;
 };
 
+// Seller Overview
+export interface SellerOverview {
+  stats: {
+    totalProducts: number;
+    approvedProducts: number;
+    pendingProducts: number;
+    rejectedProducts: number;
+    totalSales: number;
+    estimatedEarnings: number;
+    averageRating: number;
+  };
+  monthlyStats: {
+    label: string;
+    sales: number;
+    earnings: number;
+  }[];
+  bestSellingProducts: {
+    _id: string;
+    name: string;
+    category: string;
+    sales: number;
+    revenue: number;
+  }[];
+}
+
 // New function: Seller - Get Earnings
 export const getSellerEarnings = async (sellerId: string) => {
   const response = await apiFetch<SellerEarnings>(
     `/orders/seller/${sellerId}/earnings`
+  );
+
+  return response.data;
+};
+
+// New function: Seller - Get Overview
+export const getSellerOverview = async (sellerId: string) => {
+  const response = await apiFetch<SellerOverview>(
+    `/orders/seller/${sellerId}/overview`
   );
 
   return response.data;

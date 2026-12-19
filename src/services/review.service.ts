@@ -119,3 +119,27 @@ export const removeReview = async (
     }
   );
 };
+
+
+// Get latest public reviews for homepage
+export const getLatestPublicReviews = async () => {
+  const response = await apiFetch<BuyerReview[]>(
+    "/reviews/public/latest"
+  );
+
+  return response.data;
+};
+
+export interface RatingSummary {
+  averageRating: number;
+  totalReviews: number;
+  ratingDistribution: Record<string, number>;
+}
+
+export const getOverallRatingSummary = async () => {
+  const response = await apiFetch<RatingSummary>(
+    "/reviews/public/summary"
+  );
+
+  return response.data;
+};

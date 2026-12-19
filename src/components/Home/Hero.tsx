@@ -91,11 +91,11 @@ const categories = [
 
 const Hero = () => {
   return (
-    <section className="relative overflow-hidden bg-[#0B0B12] px-4 py-16 sm:py-20 lg:py-24">
+    <section className="relative overflow-hidden bg-[#0B0B12] py-16 sm:py-20 lg:py-24">
       {/* Background Decoration */}
       <div className="pointer-events-none absolute -top-32 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-[#8B5CF6]/10 blur-[100px]" />
 
-      <div className="relative mx-auto max-w-7xl">
+      <div className="relative mx-auto max-w-7xl px-5">
         {/* Hero Content */}
         <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
           <span className="mb-5 rounded-full border border-[#8B5CF6]/30 bg-[#8B5CF6]/10 px-4 py-2 text-xs font-semibold tracking-wider text-[#C4B5FD]">
