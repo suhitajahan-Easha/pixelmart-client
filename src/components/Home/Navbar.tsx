@@ -271,8 +271,16 @@ export default function Navbar() {
                     type="button"
                     className="flex h-10 items-center gap-2 rounded-xl border border-[#8B5CF6]/40 bg-[#2D1B69] px-2.5 text-white transition hover:bg-[#3B2580]"
                   >
-                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#8B5CF6]">
-                      <UserRound size={17} />
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#8B5CF6]">
+                      {user.image ? (
+                        <img
+                          src={user.image}
+                          alt={user.name}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <UserRound size={17} />
+                      )}
                     </div>
 
                     <span className="max-w-28 truncate text-sm font-medium">
@@ -381,8 +389,16 @@ export default function Navbar() {
                   {/* Mobile User Info */}
                   <div className="rounded-xl border border-white/10 bg-[#151522] p-3">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2D1B69]">
-                        <UserRound size={20} className="text-[#C4B5FD]" />
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#2D1B69]">
+                        {user.image ? (
+                          <img
+                            src={user.image}
+                            alt={user.name}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <UserRound size={20} className="text-[#C4B5FD]" />
+                        )}
                       </div>
 
                       <div className="min-w-0">

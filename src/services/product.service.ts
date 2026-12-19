@@ -21,6 +21,12 @@ export interface Product {
   previewImages: string[];
   tags: string[];
 }
+export interface PublicProduct extends Product {
+  fileType: string;
+  fileSize: number;
+  totalSales?: number;
+  seller?: { name: string };
+}
 
 export const getSellerProducts = async (sellerId: string) => {
   const response = await apiFetch<Product[]>(
@@ -200,6 +206,22 @@ export const downloadProduct = async (
       method: "POST",
       body: JSON.stringify({ buyerId }),
     }
+  );
+
+  return response.data;
+};
+
+// Featured Creators
+export interface FeaturedCreator {
+  _id: string;
+  name: string;
+  image?: string;
+  totalProducts: number;
+}
+
+export const getFeaturedCreators = async () => {
+  const response = await apiFetch<FeaturedCreator[]>(
+    "/products/featured-creators"
   );
 
   return response.data;

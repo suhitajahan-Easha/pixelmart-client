@@ -1,5 +1,6 @@
 
 
+import AiAssistant from "@/components/Home/AiAssistant";
 import Footer from "@/components/Home/Footer";
 import Navbar from "@/components/Home/Navbar";
 import React from "react";
@@ -16,6 +17,7 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
         {children}
       </main>
       <Footer />
+      <AiAssistant />
       {/* Footer */}
       {/* <Footer /> */}
     </>
