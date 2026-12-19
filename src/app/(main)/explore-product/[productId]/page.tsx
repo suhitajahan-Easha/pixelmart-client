@@ -520,6 +520,15 @@ import {
   PublicProduct,
 } from "@/services/product.service";
 import { checkProductPurchase } from "@/services/order.service";
+import {
+  createReview,
+  deleteReview,
+  getProductRatingSummary,
+  getProductReviews,
+  updateReview,
+  type BuyerReview,
+  type RatingSummary,
+} from "@/services/review.service";
 import BuyNowButton from "../BuyNowButton";
 import AddToCartButton from "../AddToCartButton";
 import { useSession } from "@/lib/auth-client";
@@ -540,12 +549,35 @@ export default function ProductDetailsPage() {
   const [checkingPurchase, setCheckingPurchase] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);
 
-  // Fetch Product
+  const [reviews, setReviews] = useState<BuyerReview[]>([]);
+  const [ratingSummary, setRatingSummary] = useState<RatingSummary | null>(null);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
+  const [isEditingReview, setIsEditingReview] = useState(false);
+  const [savingReview, setSavingReview] = useState(false);
+
+  const loadReviewsData = async () => {
+    try {
+      const [summaryData, reviewsData] = await Promise.all([
+        getProductRatingSummary(productId),
+        getProductReviews(productId),
+      ]);
+      setRatingSummary(summaryData);
+      setReviews(reviewsData);
+    } catch (err) {
+      console.error("Failed to load reviews:", err);
+    }
+  };
+
+  // Fetch Product & Reviews
   useEffect(() => {
     const fetchProduct = async () => {
       try {
         setLoading(true);
-        const data = await getPublicProductById(productId);
+        const [data] = await Promise.all([
+          getPublicProductById(productId),
+          loadReviewsData(),
+        ]);
         setProduct(data);
         setSelectedImage(data.thumbnail);
       } catch (err) {
@@ -602,12 +634,82 @@ export default function ProductDetailsPage() {
         session.user.id
       );
 
-      window.location.href = result.downloadUrl;
+      window.open(result.downloadUrl, "_blank", "noopener,noreferrer");
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Download failed"
       );
+    } finally {
       setIsDownloading(false);
+    }
+  };
+
+  const myReview = session?.user?.id
+    ? reviews.find((review) => review.buyerId === session.user.id)
+    : undefined;
+
+  const canReview =
+    Boolean(session?.user?.id) &&
+    session?.user?.role === "buyer" &&
+    isPurchased &&
+    session?.user?.id !== product?.sellerId;
+
+  const handleSaveReview = async () => {
+    if (!session?.user?.id || !reviewComment.trim()) {
+      toast.error("Please write a review comment.");
+      return;
+    }
+
+    try {
+      setSavingReview(true);
+
+      if (myReview) {
+        await updateReview(myReview._id, {
+          buyerId: session.user.id,
+          rating: reviewRating,
+          comment: reviewComment.trim(),
+        });
+        toast.success("Review updated successfully!");
+      } else {
+        await createReview({
+          buyerId: session.user.id,
+          productId,
+          rating: reviewRating,
+          comment: reviewComment.trim(),
+        });
+        toast.success("Review submitted successfully!");
+      }
+
+      setIsEditingReview(false);
+      setReviewComment("");
+      setReviewRating(5);
+      await loadReviewsData();
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to save review"
+      );
+    } finally {
+      setSavingReview(false);
+    }
+  };
+
+  const handleDeleteReview = async (reviewId: string) => {
+    if (!session?.user?.id) return;
+
+    try {
+      setSavingReview(true);
+      await deleteReview(reviewId, session.user.id);
+      setIsEditingReview(false);
+      setReviewComment("");
+      setReviewRating(5);
+      toast.success("Review deleted successfully!");
+      await loadReviewsData();
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to delete review"
+      );
+    } finally {
+      setSavingReview(false);
     }
   };
 
@@ -743,9 +845,27 @@ export default function ProductDetailsPage() {
             </div>
 
             {/* Rating */}
-            <p className="mt-4 text-sm text-gray-500">
-              Not rated yet
-            </p>
+            <div className="mt-4 flex items-center gap-2 text-sm">
+              {ratingSummary && ratingSummary.totalReviews > 0 ? (
+                <>
+                  <span className="text-yellow-400">
+                    {"★".repeat(Math.round(ratingSummary.averageRating))}
+                    <span className="text-gray-600">
+                      {"★".repeat(5 - Math.round(ratingSummary.averageRating))}
+                    </span>
+                  </span>
+                  <span className="font-semibold text-white">
+                    {ratingSummary.averageRating.toFixed(1)}
+                  </span>
+                  <span className="text-gray-400">
+                    ({ratingSummary.totalReviews}{" "}
+                    {ratingSummary.totalReviews === 1 ? "review" : "reviews"})
+                  </span>
+                </>
+              ) : (
+                <span className="text-gray-500">Not rated yet</span>
+              )}
+            </div>
 
             {/* Purchase and Download Actions */}
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -831,6 +951,153 @@ export default function ProductDetailsPage() {
           <p className="whitespace-pre-line leading-7 text-gray-400">
             {product.description}
           </p>
+        </section>
+
+        {/* Verified Customer Reviews */}
+        <section className="mt-8 rounded-2xl border border-white/10 bg-[#151522] p-6 sm:p-8">
+          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="text-xl font-bold text-white">
+                Customer Reviews
+              </h2>
+              <p className="mt-1 text-sm text-gray-400">
+                {ratingSummary && ratingSummary.totalReviews > 0
+                  ? `${ratingSummary.averageRating.toFixed(1)} out of 5 based on ${ratingSummary.totalReviews} verified ${
+                      ratingSummary.totalReviews === 1 ? "review" : "reviews"
+                    }`
+                  : "Verified purchaser reviews"}
+              </p>
+            </div>
+          </div>
+
+          {/* Review Form for Eligible Buyers */}
+          {canReview && (!myReview || isEditingReview) && (
+            <div className="mt-6 rounded-xl border border-white/10 bg-[#0B0B12] p-5">
+              <h3 className="font-semibold text-white">
+                {myReview ? "Update Your Review" : "Write a Review"}
+              </h3>
+
+              <div className="mt-3 flex items-center gap-2">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    onClick={() => setReviewRating(star)}
+                    className={`text-2xl transition ${
+                      star <= reviewRating ? "text-yellow-400" : "text-gray-600"
+                    }`}
+                  >
+                    ★
+                  </button>
+                ))}
+              </div>
+
+              <textarea
+                value={reviewComment}
+                onChange={(e) => setReviewComment(e.target.value)}
+                rows={3}
+                placeholder="Share your experience with this digital product..."
+                className="mt-3 w-full rounded-lg border border-white/10 bg-[#151522] p-3 text-sm text-white placeholder-gray-500 outline-none focus:border-purple-500"
+              />
+
+              <div className="mt-4 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={handleSaveReview}
+                  disabled={savingReview || !reviewComment.trim()}
+                  className="rounded-lg bg-purple-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-purple-700 disabled:opacity-50"
+                >
+                  {savingReview
+                    ? "Saving..."
+                    : myReview
+                      ? "Save Changes"
+                      : "Submit Review"}
+                </button>
+
+                {isEditingReview && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsEditingReview(false);
+                      setReviewComment("");
+                    }}
+                    disabled={savingReview}
+                    className="rounded-lg border border-white/10 px-4 py-2 text-sm text-gray-300 hover:bg-white/5"
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Reviews List */}
+          {reviews.length === 0 ? (
+            <p className="mt-6 text-sm text-gray-500">
+              No reviews yet.{" "}
+              {canReview
+                ? "Be the first verified buyer to review this product!"
+                : ""}
+            </p>
+          ) : (
+            <div className="mt-6 space-y-4">
+              {reviews.map((review) => {
+                const isOwnReview = session?.user?.id === review.buyerId;
+                return (
+                  <div
+                    key={review._id}
+                    className="rounded-xl border border-white/10 bg-[#0B0B12] p-5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-medium text-white">
+                          {review.buyer?.name || "Verified Buyer"}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          {new Date(review.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
+
+                      <div className="text-sm text-yellow-400">
+                        {"★".repeat(review.rating)}
+                        <span className="text-gray-600">
+                          {"★".repeat(5 - review.rating)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <p className="mt-3 text-sm leading-6 text-gray-300">
+                      {review.comment}
+                    </p>
+
+                    {isOwnReview && !isEditingReview && (
+                      <div className="mt-4 flex gap-3 border-t border-white/10 pt-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsEditingReview(true);
+                            setReviewRating(review.rating);
+                            setReviewComment(review.comment);
+                          }}
+                          className="text-xs font-medium text-purple-400 hover:text-purple-300"
+                        >
+                          Edit Review
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteReview(review._id)}
+                          disabled={savingReview}
+                          className="text-xs font-medium text-red-400 hover:text-red-300 disabled:opacity-50"
+                        >
+                          Delete Review
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </section>
       </div>
     </main>

@@ -73,10 +73,34 @@ export const deleteSellerProduct = async (
 
 // Admin APIs
 
+export interface AdminProductFilters {
+  search?: string;
+  status?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface AdminProductsResponse {
+  products: Product[];
+  pagination: ProductPagination;
+}
+
 // Get all products
-export const getAllProducts = async (userId: string) => {
-  const response = await apiFetch<Product[]>(
-    `/admin/products?userId=${userId}`
+export const getAllProducts = async (
+  userId: string,
+  filters: AdminProductFilters = {}
+) => {
+  const params = new URLSearchParams({ userId });
+
+  if (filters.search) params.set("search", filters.search);
+  if (filters.status && filters.status !== "all") {
+    params.set("status", filters.status);
+  }
+  if (filters.page) params.set("page", String(filters.page));
+  if (filters.limit) params.set("limit", String(filters.limit));
+
+  const response = await apiFetch<AdminProductsResponse>(
+    `/admin/products?${params.toString()}`
   );
 
   return response.data;
@@ -142,6 +166,7 @@ export interface PublicProductFilters {
   category?: string;
   minPrice?: number;
   maxPrice?: number;
+  minRating?: number;
   fileType?: string;
   sort?: string;
   page?: number;
@@ -151,6 +176,8 @@ export interface PublicProductFilters {
 export interface PublicProduct extends Product {
   fileType: string;
   fileSize: number;
+  averageRating?: number;
+  totalReviews?: number;
   seller?: {
     name: string;
   };

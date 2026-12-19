@@ -99,7 +99,7 @@
 //             setSearch(e.target.value);
 //             setPage(1);
 //           }}
-//           placeholder="Search products by name or description..."
+//           placeholder="Search products by name, description, or tags..."
 //           className="w-full rounded-xl border border-white/10 bg-[#151522] px-4 py-3 text-sm outline-none focus:border-purple-500"
 //           initial={{ opacity: 0, y: 20 }}
 //           whileInView={{ opacity: 1, y: 0 }}
@@ -277,6 +277,28 @@ import {
 } from "@/services/product.service";
 import ProductCard from "./ProductCard";
 import Pagination from "@/components/shared/Pagination";
+import { categories } from "@/components/Home/categories";
+
+const FILE_TYPES = [
+  "ZIP",
+  "RAR",
+  "PDF",
+  "PSD",
+  "FIG",
+  "AI",
+  "SKETCH",
+  "HTML",
+  "CSS",
+  "JS",
+  "TS",
+];
+
+const RATING_OPTIONS = [
+  { label: "4★ & up", value: "4" },
+  { label: "3★ & up", value: "3" },
+  { label: "2★ & up", value: "2" },
+  { label: "1★ & up", value: "1" },
+];
 
 function ExploreProductsContent() {
   const router = useRouter();
@@ -285,6 +307,12 @@ function ExploreProductsContent() {
   // Read filters from URL
   const urlSearch = searchParams.get("search") || "";
   const urlCategory = searchParams.get("category") || "";
+  const urlFileType = searchParams.get("fileType") || "";
+  const urlMinPrice = searchParams.get("minPrice") || "";
+  const urlMaxPrice = searchParams.get("maxPrice") || "";
+  const urlMinRating = searchParams.get("minRating") || "";
+  const urlSort = searchParams.get("sort") || "newest";
+  const urlPage = Math.max(1, Number(searchParams.get("page") || 1) || 1);
 
   const [products, setProducts] = useState<PublicProduct[]>([]);
   const [pagination, setPagination] = useState<ProductPagination>({
@@ -296,21 +324,69 @@ function ExploreProductsContent() {
 
   const [search, setSearch] = useState(urlSearch);
   const [category, setCategory] = useState(urlCategory);
-  const [minPrice, setMinPrice] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
-  const [fileType, setFileType] = useState("");
-  const [sort, setSort] = useState("newest");
-  const [page, setPage] = useState(1);
+  const [minPrice, setMinPrice] = useState(urlMinPrice);
+  const [maxPrice, setMaxPrice] = useState(urlMaxPrice);
+  const [minRating, setMinRating] = useState(urlMinRating);
+  const [fileType, setFileType] = useState(urlFileType);
+  const [sort, setSort] = useState(urlSort);
+  const [page, setPage] = useState(urlPage);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Update filters when URL changes
+  // Sync state when URL changes externally (e.g. Hero search or category link)
   useEffect(() => {
     setSearch(urlSearch);
     setCategory(urlCategory);
-    setPage(1);
-  }, [urlSearch, urlCategory]);
+    setFileType(urlFileType);
+    setMinPrice(urlMinPrice);
+    setMaxPrice(urlMaxPrice);
+    setMinRating(urlMinRating);
+    setSort(urlSort);
+    setPage(urlPage);
+  }, [
+    urlSearch,
+    urlCategory,
+    urlFileType,
+    urlMinPrice,
+    urlMaxPrice,
+    urlMinRating,
+    urlSort,
+    urlPage,
+  ]);
+
+  // Keep URL query parameters in sync with active filters
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (search) params.set("search", search);
+    if (category) params.set("category", category);
+    if (fileType) params.set("fileType", fileType);
+    if (minPrice) params.set("minPrice", minPrice);
+    if (maxPrice) params.set("maxPrice", maxPrice);
+    if (minRating) params.set("minRating", minRating);
+    if (sort && sort !== "newest") params.set("sort", sort);
+    if (page > 1) params.set("page", String(page));
+
+    const nextQuery = params.toString();
+    const currentQuery = searchParams.toString();
+    if (nextQuery !== currentQuery) {
+      router.replace(
+        nextQuery ? `/explore-product?${nextQuery}` : "/explore-product",
+        { scroll: false }
+      );
+    }
+  }, [
+    search,
+    category,
+    fileType,
+    minPrice,
+    maxPrice,
+    minRating,
+    sort,
+    page,
+    router,
+    searchParams,
+  ]);
 
   // Fetch products
   useEffect(() => {
@@ -324,6 +400,7 @@ function ExploreProductsContent() {
           category,
           minPrice: minPrice ? Number(minPrice) : undefined,
           maxPrice: maxPrice ? Number(maxPrice) : undefined,
+          minRating: minRating ? Number(minRating) : undefined,
           fileType,
           sort,
           page,
@@ -342,13 +419,14 @@ function ExploreProductsContent() {
     };
 
     fetchProducts();
-  }, [search, category, minPrice, maxPrice, fileType, sort, page]);
+  }, [search, category, minPrice, maxPrice, minRating, fileType, sort, page]);
 
   const clearFilters = () => {
     setSearch("");
     setCategory("");
     setMinPrice("");
     setMaxPrice("");
+    setMinRating("");
     setFileType("");
     setSort("newest");
     setPage(1);
@@ -385,7 +463,7 @@ function ExploreProductsContent() {
             setSearch(e.target.value);
             setPage(1);
           }}
-          placeholder="Search products by name or description..."
+          placeholder="Search products by name, description, or tags..."
           className="w-full rounded-xl border border-white/10 bg-[#151522] px-4 py-3 text-sm outline-none focus:border-purple-500"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -395,33 +473,62 @@ function ExploreProductsContent() {
 
         {/* Filters */}
         <motion.div
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.4, ease: "easeOut", delay: 0.1 }}
         >
-          <input
-            type="text"
+          <select
             value={category}
             onChange={(e) => {
               setCategory(e.target.value);
               setPage(1);
             }}
-            placeholder="Category"
-            className="rounded-lg border border-white/10 bg-[#151522] px-3 py-3 text-sm outline-none focus:border-purple-500"
-          />
+            aria-label="Filter by category"
+            className="rounded-lg border border-white/10 bg-[#151522] px-3 py-3 text-sm text-white outline-none focus:border-purple-500"
+          >
+            <option value="">All Categories</option>
+            {categories.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
 
-          <input
-            type="text"
+          <select
             value={fileType}
             onChange={(e) => {
               setFileType(e.target.value);
               setPage(1);
             }}
-            placeholder="File type (e.g. PDF)"
-            className="rounded-lg border border-white/10 bg-[#151522] px-3 py-3 text-sm outline-none focus:border-purple-500"
-          />
+            aria-label="Filter by file type"
+            className="rounded-lg border border-white/10 bg-[#151522] px-3 py-3 text-sm text-white outline-none focus:border-purple-500"
+          >
+            <option value="">All File Types</option>
+            {FILE_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {type}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={minRating}
+            onChange={(e) => {
+              setMinRating(e.target.value);
+              setPage(1);
+            }}
+            aria-label="Filter by rating"
+            className="rounded-lg border border-white/10 bg-[#151522] px-3 py-3 text-sm text-white outline-none focus:border-purple-500"
+          >
+            <option value="">Any Rating</option>
+            {RATING_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
 
           <input
             type="number"
@@ -431,7 +538,7 @@ function ExploreProductsContent() {
               setMinPrice(e.target.value);
               setPage(1);
             }}
-            placeholder="Minimum price"
+            placeholder="Min price"
             className="rounded-lg border border-white/10 bg-[#151522] px-3 py-3 text-sm outline-none focus:border-purple-500"
           />
 
@@ -443,7 +550,7 @@ function ExploreProductsContent() {
               setMaxPrice(e.target.value);
               setPage(1);
             }}
-            placeholder="Maximum price"
+            placeholder="Max price"
             className="rounded-lg border border-white/10 bg-[#151522] px-3 py-3 text-sm outline-none focus:border-purple-500"
           />
 

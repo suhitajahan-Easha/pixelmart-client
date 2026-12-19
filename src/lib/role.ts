@@ -18,6 +18,10 @@ export const requireRole = async (role: string) => {
     redirect("/login");
   }
 
+  if (session.user.status === "blocked") {
+    redirect("/unauthorized");
+  }
+
   if (session.user.role !== role) {
     redirect("/unauthorized");
   }

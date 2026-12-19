@@ -175,10 +175,54 @@ export const getSellerEarnings = async (sellerId: string) => {
   return response.data;
 };
 
+// Buyer Overview
+export interface BuyerOverview {
+  stats: {
+    totalPurchases: number;
+    totalSpent: number;
+    downloadableProducts: number;
+    totalReviews: number;
+  };
+  recentPurchases: {
+    _id: string;
+    totalAmount: number;
+    orderStatus: string;
+    createdAt: string;
+    items: {
+      productId: string;
+      productName: string;
+      thumbnail: string;
+      finalPrice: number;
+    }[];
+  }[];
+  recentDownloads: {
+    _id: string;
+    productName: string;
+    thumbnail: string;
+    lastPurchasedAt: string;
+  }[];
+  recentReviews: {
+    _id: string;
+    productId: string;
+    rating: number;
+    comment: string;
+    createdAt: string;
+  }[];
+}
+
 // New function: Seller - Get Overview
 export const getSellerOverview = async (sellerId: string) => {
   const response = await apiFetch<SellerOverview>(
     `/orders/seller/${sellerId}/overview`
+  );
+
+  return response.data;
+};
+
+// New function: Buyer - Get Overview
+export const getBuyerOverview = async (buyerId: string) => {
+  const response = await apiFetch<BuyerOverview>(
+    `/orders/buyer/${buyerId}/overview`
   );
 
   return response.data;

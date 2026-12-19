@@ -249,13 +249,18 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
-
+import Pagination from "@/components/shared/Pagination";
 import ProductActions from "./ProductActions";
-import { getAllProducts, Product, updateProductStatus } from "@/services/product.service";
+import {
+  getAllProducts,
+  type Product,
+  type ProductPagination,
+  updateProductStatus,
+} from "@/services/product.service";
 
 
 
@@ -285,16 +290,23 @@ export default function AdminProductsPage() {
   const { data: session, isPending } = authClient.useSession();
 
   const [products, setProducts] = useState<Product[]>([]);
+  const [pagination, setPagination] = useState<ProductPagination>({
+    currentPage: 1,
+    totalPages: 0,
+    totalProducts: 0,
+    limit: 8,
+  });
   const [activeFilter, setActiveFilter] =
     useState<ProductFilter>("all");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [approvingId, setApprovingId] = useState<string | null>(null);
 
   const adminId = session?.user?.id;
 
-  // Fetch all products
+  // Fetch paginated products
   useEffect(() => {
     if (isPending) return;
 
@@ -309,8 +321,14 @@ export default function AdminProductsPage() {
         setLoading(true);
         setError("");
 
-        const data = await getAllProducts(adminId);
-        setProducts(data);
+        const data = await getAllProducts(adminId, {
+          search,
+          status: activeFilter,
+          page,
+          limit: 8,
+        });
+        setProducts(data.products);
+        setPagination(data.pagination);
       } catch (err) {
         setError(
           err instanceof Error
@@ -323,22 +341,7 @@ export default function AdminProductsPage() {
     };
 
     fetchProducts();
-  }, [adminId, isPending]);
-
-  // Search and filter products
-  const filteredProducts = useMemo(() => {
-    return products.filter((product) => {
-      const matchesStatus =
-        activeFilter === "all" ||
-        product.status === activeFilter;
-
-      const matchesSearch = product.name
-        .toLowerCase()
-        .includes(search.toLowerCase());
-
-      return matchesStatus && matchesSearch;
-    });
-  }, [products, activeFilter, search]);
+  }, [adminId, isPending, search, activeFilter, page]);
 
   // Approve product
   const handleApprove = async (product: Product) => {
@@ -426,7 +429,10 @@ export default function AdminProductsPage() {
             type="text"
             placeholder="Search products by name..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             className="w-full rounded-lg border border-white/[0.08] bg-[#0B0B12] py-3 pl-10 pr-4 text-sm outline-none transition focus:border-[#8B5CF6]"
           />
         </div>
@@ -436,7 +442,10 @@ export default function AdminProductsPage() {
           {filters.map((filter) => (
             <button
               key={filter}
-              onClick={() => setActiveFilter(filter)}
+              onClick={() => {
+                setActiveFilter(filter);
+                setPage(1);
+              }}
               className={`shrink-0 rounded-lg px-4 py-2 text-sm font-medium capitalize transition ${
                 activeFilter === filter
                   ? "bg-[#8B5CF6] text-white"
@@ -479,7 +488,7 @@ export default function AdminProductsPage() {
             </thead>
 
             <tbody className="divide-y divide-white/[0.06]">
-              {filteredProducts.length === 0 ? (
+              {products.length === 0 ? (
                 <tr>
                   <td
                     colSpan={7}
@@ -489,7 +498,7 @@ export default function AdminProductsPage() {
                   </td>
                 </tr>
               ) : (
-                filteredProducts.map((product) => (
+                products.map((product) => (
                   <tr
                     key={product._id}
                     className="transition hover:bg-white/[0.02]"
@@ -563,9 +572,16 @@ export default function AdminProductsPage() {
         </div>
 
         <div className="border-t border-white/[0.06] px-5 py-3 text-xs text-[#71717A]">
-          Showing {filteredProducts.length} of {products.length} products
+          Showing {products.length} of {pagination.totalProducts} products
         </div>
       </div>
+
+      <Pagination
+        currentPage={pagination.currentPage}
+        totalPages={pagination.totalPages}
+        onPageChange={setPage}
+        loading={loading}
+      />
     </div>
   );
 }

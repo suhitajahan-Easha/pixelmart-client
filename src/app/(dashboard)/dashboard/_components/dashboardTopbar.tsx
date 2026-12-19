@@ -135,8 +135,16 @@ export default function DashboardTopbar() {
                   type="button"
                   className="flex h-10 items-center gap-2 rounded-xl border border-[#8B5CF6]/40 bg-[#2D1B69] px-2.5 text-white transition hover:bg-[#3B2580]"
                 >
-                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#8B5CF6]">
-                    <UserRound size={17} />
+                  <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-[#8B5CF6]">
+                    {user.image ? (
+                      <img
+                        src={user.image}
+                        alt={user.name || "User"}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <UserRound size={17} />
+                    )}
                   </div>
 
                   <span className="hidden max-w-28 truncate text-sm font-medium sm:block">

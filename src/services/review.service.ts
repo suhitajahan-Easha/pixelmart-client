@@ -143,3 +143,19 @@ export const getOverallRatingSummary = async () => {
 
   return response.data;
 };
+
+export const getProductRatingSummary = async (productId: string) => {
+  const response = await apiFetch<RatingSummary>(
+    `/reviews/product/${productId}/summary`
+  );
+
+  return response.data;
+};
+
+export const getProductReviews = async (productId: string) => {
+  const response = await apiFetch<BuyerReview[]>(
+    `/reviews/product/${productId}`
+  );
+
+  return response.data;
+};

@@ -77,8 +77,23 @@ export default function ProductCard({ product }: ProductCardProps) {
           )}
         </div>
 
-        {/* Rating placeholder until Review module exists */}
-        <p className="text-xs text-gray-500">Not rated yet</p>
+        {/* Rating */}
+        <p className="text-xs text-gray-400">
+          {product.totalReviews && product.totalReviews > 0 ? (
+            <>
+              <span className="text-yellow-400">★</span>{" "}
+              <span className="font-medium text-white">
+                {(product.averageRating ?? 0).toFixed(1)}
+              </span>{" "}
+              <span className="text-gray-500">
+                ({product.totalReviews}{" "}
+                {product.totalReviews === 1 ? "review" : "reviews"})
+              </span>
+            </>
+          ) : (
+            <span className="text-gray-500">Not rated yet</span>
+          )}
+        </p>
 
         <MotionLink
           href={`/explore-product/${product._id}`}

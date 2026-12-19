@@ -1000,6 +1000,7 @@ import {
   updateReview,
   BuyerReview,
 } from "@/services/review.service";
+import { downloadProduct } from "@/services/product.service";
 
 export default function MyPurchasesPage() {
   const { data: session, isPending } = useSession();
@@ -1016,6 +1017,7 @@ export default function MyPurchasesPage() {
   const [comment, setComment] = useState("");
   const [loading, setLoading] = useState(true);
   const [savingReview, setSavingReview] = useState(false);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [reviewError, setReviewError] = useState("");
   const [success, setSuccess] = useState("");
@@ -1070,6 +1072,22 @@ export default function MyPurchasesPage() {
 
   const getProductReview = (productId: string) => {
     return reviews.find((review) => review.productId === productId);
+  };
+
+  const handleDownload = async (productId: string) => {
+    if (!buyerId || downloadingId) return;
+
+    try {
+      setDownloadingId(productId);
+      const { downloadUrl } = await downloadProduct(productId, buyerId);
+      window.open(downloadUrl, "_blank", "noopener,noreferrer");
+    } catch (err) {
+      alert(
+        err instanceof Error ? err.message : "Failed to download product"
+      );
+    } finally {
+      setDownloadingId(null);
+    }
   };
 
   const openReviewModal = (
@@ -1231,17 +1249,29 @@ export default function MyPurchasesPage() {
                                 </p>
 
                                 {order.paymentStatus === "paid" && (
-                                  <button
-                                    onClick={() =>
-                                      openReviewModal(
-                                        item.productId,
-                                        item.productName
-                                      )
-                                    }
-                                    className="mt-1 text-xs font-medium text-[#C4B5FD] hover:text-white"
-                                  >
-                                    {review ? "Edit Review" : "★ Review Product"}
-                                  </button>
+                                  <div className="mt-1 flex flex-wrap items-center gap-3">
+                                    <button
+                                      onClick={() => handleDownload(item.productId)}
+                                      disabled={downloadingId === item.productId}
+                                      className="text-xs font-medium text-emerald-400 hover:text-emerald-300 disabled:opacity-50"
+                                    >
+                                      {downloadingId === item.productId
+                                        ? "Downloading..."
+                                        : "↓ Download"}
+                                    </button>
+
+                                    <button
+                                      onClick={() =>
+                                        openReviewModal(
+                                          item.productId,
+                                          item.productName
+                                        )
+                                      }
+                                      className="text-xs font-medium text-[#C4B5FD] hover:text-white"
+                                    >
+                                      {review ? "Edit Review" : "★ Review Product"}
+                                    </button>
+                                  </div>
                                 )}
                               </div>
                             );
@@ -1308,17 +1338,29 @@ export default function MyPurchasesPage() {
                           <p>{item.productName} × {item.quantity}</p>
 
                           {order.paymentStatus === "paid" && (
-                            <button
-                              onClick={() =>
-                                openReviewModal(
-                                  item.productId,
-                                  item.productName
-                                )
-                              }
-                              className="mt-1 text-xs font-medium text-[#C4B5FD] hover:text-white"
-                            >
-                              {review ? "Edit Review" : "★ Review Product"}
-                            </button>
+                            <div className="mt-1 flex flex-wrap items-center gap-3">
+                              <button
+                                onClick={() => handleDownload(item.productId)}
+                                disabled={downloadingId === item.productId}
+                                className="text-xs font-medium text-emerald-400 hover:text-emerald-300 disabled:opacity-50"
+                              >
+                                {downloadingId === item.productId
+                                  ? "Downloading..."
+                                  : "↓ Download"}
+                              </button>
+
+                              <button
+                                onClick={() =>
+                                  openReviewModal(
+                                    item.productId,
+                                    item.productName
+                                  )
+                                }
+                                className="text-xs font-medium text-[#C4B5FD] hover:text-white"
+                              >
+                                {review ? "Edit Review" : "★ Review Product"}
+                              </button>
+                            </div>
                           )}
                         </div>
                       );
@@ -1404,6 +1446,17 @@ export default function MyPurchasesPage() {
                       <p className="mt-1 text-xs text-[#71717A]">
                         Quantity: {item.quantity}
                       </p>
+                      {selectedOrder.paymentStatus === "paid" && (
+                        <button
+                          onClick={() => handleDownload(item.productId)}
+                          disabled={downloadingId === item.productId}
+                          className="mt-1.5 text-xs font-medium text-emerald-400 hover:text-emerald-300 disabled:opacity-50"
+                        >
+                          {downloadingId === item.productId
+                            ? "Downloading..."
+                            : "↓ Download File"}
+                        </button>
+                      )}
                     </div>
                     <p className="whitespace-nowrap text-white">
                       ${item.finalPrice.toFixed(2)}

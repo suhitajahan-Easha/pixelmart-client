@@ -437,12 +437,6 @@ const menuItemsByRole: Record<Role, MenuItem[]> = {
       icon: Package,
     },
     {
-      id: "categories",
-      name: "Manage Categories",
-      url: "/admin/categories",
-      icon: Tags,
-    },
-    {
       id: "applications",
       name: "Seller Applications",
       url: "/dashboard/admin/sellers",
