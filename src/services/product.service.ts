@@ -28,9 +28,29 @@ export interface PublicProduct extends Product {
   seller?: { name: string };
 }
 
-export const getSellerProducts = async (sellerId: string) => {
-  const response = await apiFetch<Product[]>(
-    `/seller/products/${sellerId}`
+export interface SellerProductsResponse {
+  products: Product[];
+  summary: {
+    total: number;
+    pending: number;
+    approved: number;
+    rejected: number;
+  };
+  pagination: ProductPagination;
+}
+
+export const getSellerProducts = async (
+  sellerId: string,
+  page = 1,
+  limit = 8
+) => {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+
+  const response = await apiFetch<SellerProductsResponse>(
+    `/seller/products/${sellerId}?${params.toString()}`
   );
 
   return response.data;

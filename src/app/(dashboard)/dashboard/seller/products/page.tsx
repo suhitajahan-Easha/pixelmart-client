@@ -343,9 +343,11 @@ import {
 import { toast } from "react-toastify";
 
 import { authClient } from "@/lib/auth-client";
+import Pagination from "@/components/shared/Pagination";
 import {
   getSellerProducts,
   type Product,
+  type ProductPagination,
 } from "@/services/product.service";
 import DeleteProductModal from "./DeleteProductModal";
 import EditProductModal from "./EditProductModal";
@@ -356,25 +358,40 @@ export default function MyProductsPage() {
   const { data: session, isPending } = authClient.useSession();
 
   const [products, setProducts] = useState<Product[]>([]);
+  const [pagination, setPagination] = useState<ProductPagination>({
+    currentPage: 1,
+    totalPages: 0,
+    totalProducts: 0,
+    limit: 8,
+  });
+  const [summary, setSummary] = useState({
+    total: 0,
+    pending: 0,
+    approved: 0,
+    rejected: 0,
+  });
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
   const [selectedProduct, setSelectedProduct] =
     useState<Product | null>(null);
 
   const [modalType, setModalType] =
-    useState<"edit" | "delete" | null>(null);
+    useState<"view" | "edit" | "delete" | null>(null);
 
   const sellerId = session?.user?.id;
 
   // Fetch seller products
-  const fetchProducts = async () => {
+  const fetchProducts = async (targetPage = page) => {
     if (!sellerId) return;
 
     try {
       setLoading(true);
 
-      const data = await getSellerProducts(sellerId);
-      setProducts(data);
+      const data = await getSellerProducts(sellerId, targetPage, 8);
+      setProducts(data.products);
+      setPagination(data.pagination);
+      setSummary(data.summary);
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -390,11 +407,11 @@ export default function MyProductsPage() {
     if (isPending) return;
 
     if (sellerId) {
-      fetchProducts();
+      fetchProducts(page);
     } else {
       setLoading(false);
     }
-  }, [isPending, sellerId]);
+  }, [isPending, sellerId, page]);
 
   // Format date
   const formatDate = (date: string) => {
@@ -419,6 +436,12 @@ export default function MyProductsPage() {
     }
   };
 
+  // Open view modal
+  const handleView = (product: Product) => {
+    setSelectedProduct(product);
+    setModalType("view");
+  };
+
   // Open edit modal
   const handleEdit = (product: Product) => {
     setSelectedProduct(product);
@@ -438,17 +461,9 @@ export default function MyProductsPage() {
   };
 
   // Statistics
-  const pendingCount = products.filter(
-    (product) => product.status === "pending"
-  ).length;
-
-  const approvedCount = products.filter(
-    (product) => product.status === "approved"
-  ).length;
-
-  const rejectedCount = products.filter(
-    (product) => product.status === "rejected"
-  ).length;
+  const pendingCount = summary.pending;
+  const approvedCount = summary.approved;
+  const rejectedCount = summary.rejected;
 
   if (isPending || loading) {
     return (
@@ -498,7 +513,7 @@ export default function MyProductsPage() {
           </div>
 
           <h2 className="mt-4 text-3xl font-bold text-white">
-            {products.length}
+            {summary.total}
           </h2>
 
           <p className="mt-1 text-xs text-[#71717A]">
@@ -568,7 +583,7 @@ export default function MyProductsPage() {
           </div>
 
           <button
-            onClick={fetchProducts}
+            onClick={() => fetchProducts(page)}
             disabled={loading}
             className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/[0.08] bg-[#0B0B12] px-4 py-2 text-sm text-[#A1A1AA] transition hover:border-[#8B5CF6]/40 hover:text-white disabled:opacity-50"
           >
@@ -660,7 +675,9 @@ export default function MyProductsPage() {
 
                     {/* Rating */}
                     <td className="px-5 py-4 text-[#A1A1AA]">
-                      {product.rating ?? "—"}
+                      {product.rating != null
+                        ? `${Number(product.rating).toFixed(1)} ★`
+                        : "—"}
                     </td>
 
                     {/* Status */}
@@ -670,6 +687,15 @@ export default function MyProductsPage() {
                       >
                         {product.status}
                       </span>
+                      {product.status === "rejected" &&
+                        product.rejectionReason && (
+                          <p
+                            title={product.rejectionReason}
+                            className="mt-1.5 max-w-[200px] truncate text-xs text-red-400"
+                          >
+                            Reason: {product.rejectionReason}
+                          </p>
+                        )}
                     </td>
 
                     {/* Created Date */}
@@ -683,9 +709,7 @@ export default function MyProductsPage() {
 
                         {/* View */}
                         <button
-                          onClick={() =>
-                            toast.info("Product details coming soon.")
-                          }
+                          onClick={() => handleView(product)}
                           title="View details"
                           className="rounded-lg border border-white/[0.08] bg-[#0B0B12] p-2 text-[#A1A1AA] transition hover:border-[#8B5CF6]/40 hover:bg-[#2D1B69] hover:text-[#C4B5FD]"
                         >
@@ -720,17 +744,123 @@ export default function MyProductsPage() {
         )}
       </div>
 
-      {/* Footer Note */}
-      <p className="text-xs text-[#71717A]">
-        Sales and ratings will be updated when order and review functionality is connected.
-      </p>
+      <Pagination
+        currentPage={pagination.currentPage}
+        totalPages={pagination.totalPages}
+        onPageChange={setPage}
+        loading={loading}
+      />
+
+      {/* View Product Modal */}
+      {selectedProduct && modalType === "view" && (
+        <div
+          onClick={closeModal}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/[0.08] bg-[#151522] p-6 text-white"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium text-[#A78BFA]">
+                  {selectedProduct.category}
+                </p>
+                <h2 className="mt-1 text-xl font-bold">
+                  {selectedProduct.name}
+                </h2>
+              </div>
+
+              <button
+                onClick={closeModal}
+                className="rounded-lg px-2.5 py-1 text-xl text-[#A1A1AA] hover:bg-white/[0.06] hover:text-white"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="mt-4 overflow-hidden rounded-xl border border-white/[0.08] bg-[#0B0B12]">
+              <img
+                src={selectedProduct.thumbnail}
+                alt={selectedProduct.name}
+                className="aspect-[16/10] w-full object-cover"
+              />
+            </div>
+
+            <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
+              <div className="rounded-lg bg-[#0B0B12] p-3">
+                <p className="text-xs text-[#71717A]">Price</p>
+                <p className="mt-1 font-semibold">
+                  ${selectedProduct.discountPrice ?? selectedProduct.regularPrice}
+                </p>
+              </div>
+              <div className="rounded-lg bg-[#0B0B12] p-3">
+                <p className="text-xs text-[#71717A]">Status</p>
+                <p className="mt-1 font-semibold capitalize">
+                  {selectedProduct.status}
+                </p>
+              </div>
+              <div className="rounded-lg bg-[#0B0B12] p-3">
+                <p className="text-xs text-[#71717A]">Total Sales</p>
+                <p className="mt-1 font-semibold">
+                  {selectedProduct.sales ?? 0}
+                </p>
+              </div>
+              <div className="rounded-lg bg-[#0B0B12] p-3">
+                <p className="text-xs text-[#71717A]">Average Rating</p>
+                <p className="mt-1 font-semibold">
+                  {selectedProduct.rating != null
+                    ? `${Number(selectedProduct.rating).toFixed(1)} ★`
+                    : "No ratings"}
+                </p>
+              </div>
+            </div>
+
+            {selectedProduct.status === "rejected" &&
+              selectedProduct.rejectionReason && (
+                <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm">
+                  <p className="font-semibold text-red-400">
+                    Admin Rejection Reason
+                  </p>
+                  <p className="mt-1 text-red-200">
+                    {selectedProduct.rejectionReason}
+                  </p>
+                </div>
+              )}
+
+            <div className="mt-4">
+              <p className="text-xs text-[#71717A]">Short Description</p>
+              <p className="mt-1 text-sm leading-6 text-[#D4D4DC]">
+                {selectedProduct.shortDescription}
+              </p>
+            </div>
+
+            <div className="mt-6 flex justify-end gap-3">
+              {selectedProduct.status === "approved" && (
+                <Link
+                  href={`/explore-product/${selectedProduct._id}`}
+                  className="rounded-lg bg-[#8B5CF6] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#7C3AED]"
+                >
+                  View Public Page
+                </Link>
+              )}
+              <button
+                onClick={closeModal}
+                className="rounded-lg border border-white/10 px-4 py-2 text-sm text-[#D4D4DC] hover:bg-white/[0.05]"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Edit Product Modal */}
       {selectedProduct && modalType === "edit" && (
         <EditProductModal
           product={selectedProduct}
           onClose={closeModal}
-          onSuccess={fetchProducts}
+          onSuccess={() => fetchProducts(page)}
         />
       )}
 
@@ -741,7 +871,7 @@ export default function MyProductsPage() {
           sellerId={sellerId!}
           productName={selectedProduct.name}
           onClose={closeModal}
-          onSuccess={fetchProducts}
+          onSuccess={() => fetchProducts(page)}
         />
       )}
 
