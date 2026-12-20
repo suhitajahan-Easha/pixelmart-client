@@ -115,7 +115,7 @@ export default function EditProductModal({
           .filter(Boolean),
       };
 
-      await updateSellerProduct(product._id, product.sellerId, updatedData);
+      await updateSellerProduct(product._id,  updatedData);
 
       toast.success("Product updated successfully!");
       onSuccess();

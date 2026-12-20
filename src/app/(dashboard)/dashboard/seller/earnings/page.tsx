@@ -22,25 +22,21 @@ const formatDate = (date: string) =>
   });
 
 export default function SellerEarningsPage() {
-  const { data: session } = useSession();
-  const sellerId = session?.user?.id;
+  const { isPending } = useSession();
 
   const [earnings, setEarnings] = useState<SellerEarnings | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!sellerId) {
-      setLoading(false);
-      return;
-    }
+    if (isPending) return;
 
     const fetchEarnings = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const data = await getSellerEarnings(sellerId);
+        const data = await getSellerEarnings();
         setEarnings(data);
       } catch (err) {
         setError(
@@ -52,7 +48,7 @@ export default function SellerEarningsPage() {
     };
 
     fetchEarnings();
-  }, [sellerId]);
+  }, [isPending]);
 
   const summary = earnings?.summary;
 

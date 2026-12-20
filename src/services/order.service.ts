@@ -133,10 +133,8 @@ export const getAllOrders = async (
 };
 
 // New function: Seller - Get Sales
-export const getSellerSales = async (sellerId: string) => {
-  const response = await apiFetch<SellerSale[]>(
-    `/orders/seller/${sellerId}/sales`
-  );
+export const getSellerSales = async () => {
+  const response = await apiFetch<SellerSale[]>("/orders/seller/sales");
 
   return response.data;
 };
@@ -167,10 +165,8 @@ export interface SellerOverview {
 }
 
 // New function: Seller - Get Earnings
-export const getSellerEarnings = async (sellerId: string) => {
-  const response = await apiFetch<SellerEarnings>(
-    `/orders/seller/${sellerId}/earnings`
-  );
+export const getSellerEarnings = async () => {
+  const response = await apiFetch<SellerEarnings>("/orders/seller/earnings");
 
   return response.data;
 };
@@ -211,10 +207,8 @@ export interface BuyerOverview {
 }
 
 // New function: Seller - Get Overview
-export const getSellerOverview = async (sellerId: string) => {
-  const response = await apiFetch<SellerOverview>(
-    `/orders/seller/${sellerId}/overview`
-  );
+export const getSellerOverview = async () => {
+  const response = await apiFetch<SellerOverview>("/orders/seller/overview");
 
   return response.data;
 };

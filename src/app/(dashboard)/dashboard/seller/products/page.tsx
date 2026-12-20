@@ -383,12 +383,15 @@ export default function MyProductsPage() {
 
   // Fetch seller products
   const fetchProducts = async (targetPage = page) => {
-    if (!sellerId) return;
+    // if (!sellerId) return;
 
     try {
       setLoading(true);
-
-      const data = await getSellerProducts(sellerId, targetPage, 8);
+      
+      //before jwt 
+      // const data = await getSellerProducts(sellerId, targetPage, 8);
+      //after jwt
+      const data = await getSellerProducts(targetPage, 8);
       setProducts(data.products);
       setPagination(data.pagination);
       setSummary(data.summary);
@@ -403,15 +406,24 @@ export default function MyProductsPage() {
     }
   };
 
-  useEffect(() => {
-    if (isPending) return;
+  // useEffect(() => {
+  //   if (isPending) return;
 
-    if (sellerId) {
-      fetchProducts(page);
-    } else {
-      setLoading(false);
-    }
-  }, [isPending, sellerId, page]);
+  //   if (sellerId) {
+  //     fetchProducts(page);
+  //   } else {
+  //     setLoading(false);
+  //   }
+  // }, [isPending, sellerId, page]);
+  useEffect(() => {
+  if (isPending) return;
+
+  if (session?.user) {
+    fetchProducts(page);
+  } else {
+    setLoading(false);
+  }
+}, [isPending, session, page]);
 
   // Format date
   const formatDate = (date: string) => {
@@ -868,7 +880,7 @@ export default function MyProductsPage() {
       {selectedProduct && modalType === "delete" && (
         <DeleteProductModal
           productId={selectedProduct._id}
-          sellerId={sellerId!}
+          // sellerId={sellerId!}
           productName={selectedProduct.name}
           onClose={closeModal}
           onSuccess={() => fetchProducts(page)}

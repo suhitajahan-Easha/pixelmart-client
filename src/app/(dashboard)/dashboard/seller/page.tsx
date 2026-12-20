@@ -48,9 +48,10 @@ export default function SellerDashboardPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const sellerId = session?.user?.id;
-    if (!sellerId) {
-      if (!isSessionPending) setLoading(false);
+    if (isSessionPending) return;
+
+    if (!session?.user?.id) {
+      setLoading(false);
       return;
     }
 
@@ -60,7 +61,7 @@ export default function SellerDashboardPage() {
       try {
         setLoading(true);
         setError(null);
-        const data = await getSellerOverview(sellerId);
+        const data = await getSellerOverview();
         if (isMounted) setOverview(data);
       } catch (err) {
         if (isMounted) {

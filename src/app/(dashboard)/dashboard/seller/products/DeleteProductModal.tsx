@@ -8,7 +8,7 @@ import { deleteSellerProduct } from "@/services/product.service";
 
 interface DeleteProductModalProps {
   productId: string;
-  sellerId: string;
+  // sellerId: string;
   productName: string;
   onClose: () => void;
   onSuccess: () => void;
@@ -16,7 +16,7 @@ interface DeleteProductModalProps {
 
 export default function DeleteProductModal({
   productId,
-  sellerId,
+  // sellerId,
   productName,
   onClose,
   onSuccess,
@@ -27,7 +27,8 @@ export default function DeleteProductModal({
     try {
       setLoading(true);
 
-      await deleteSellerProduct(productId, sellerId);
+      // await deleteSellerProduct(productId, sellerId);
+      await deleteSellerProduct(productId);
 
       toast.success("Product deleted successfully!");
       onSuccess();

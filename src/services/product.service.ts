@@ -40,7 +40,9 @@ export interface SellerProductsResponse {
 }
 
 export const getSellerProducts = async (
-  sellerId: string,
+  //before jwt
+  // sellerId: string,
+  //after jwt
   page = 1,
   limit = 8
 ) => {
@@ -49,8 +51,14 @@ export const getSellerProducts = async (
     limit: String(limit),
   });
 
+  //before jwt
+  // const response = await apiFetch<SellerProductsResponse>(
+  //   `/seller/products/${sellerId}?${params.toString()}`
+  // );
+
+  //after jwt
   const response = await apiFetch<SellerProductsResponse>(
-    `/seller/products/${sellerId}?${params.toString()}`
+    `/seller/products/my?${params.toString()}`
   );
 
   return response.data;
@@ -59,32 +67,43 @@ export const getSellerProducts = async (
 
 export const updateSellerProduct = async (
   productId: string,
-  sellerId: string,
+ 
   updateData: Partial<Product>
 ) => {
   const response = await apiFetch<null>(
     `/seller/products/${productId}`,
     {
       method: "PATCH",
-      body: JSON.stringify({
-        sellerId,
-        ...updateData,
-      }),
+      body: JSON.stringify(
+        updateData
+      ),
     }
   );
 
   return response;
 };
+//before jwt
+// export const deleteSellerProduct = async (
+//   productId: string,
+//   sellerId: string
+// ) => {
+//   const response = await apiFetch<null>(
+//     `/seller/products/${productId}`,
+//     {
+//       method: "DELETE",
+//       body: JSON.stringify({ sellerId }),
+//     }
+//   );
 
-export const deleteSellerProduct = async (
-  productId: string,
-  sellerId: string
-) => {
+//   return response;
+// };
+
+//after jwt 
+export const deleteSellerProduct = async (productId: string) => {
   const response = await apiFetch<null>(
     `/seller/products/${productId}`,
     {
       method: "DELETE",
-      body: JSON.stringify({ sellerId }),
     }
   );
 

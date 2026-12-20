@@ -22,25 +22,21 @@ const formatDate = (date: string) =>
   });
 
 export default function SellerSalesPage() {
-  const { data: session } = useSession();
-  const sellerId = session?.user?.id;
+  const { isPending } = useSession();
 
   const [sales, setSales] = useState<SellerSale[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!sellerId) {
-      setLoading(false);
-      return;
-    }
+    if (isPending) return;
 
     const fetchSales = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const data = await getSellerSales(sellerId);
+        const data = await getSellerSales();
         setSales(data);
       } catch (err) {
         setError(
@@ -52,7 +48,7 @@ export default function SellerSalesPage() {
     };
 
     fetchSales();
-  }, [sellerId]);
+  }, [isPending]);
 
   const totalGross = sales.reduce(
     (total, sale) => total + sale.grossSale,

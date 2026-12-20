@@ -6,23 +6,21 @@ import { useSession } from "@/lib/auth-client";
 import { getSellerReviews, type BuyerReview } from "@/services/review.service";
 
 export default function SellerReviewsPage() {
-  const { data: session } = useSession();
+  const { isPending } = useSession();
 
   const [reviews, setReviews] = useState<BuyerReview[]>([]);
   const [productId, setProductId] = useState("");
   const [rating, setRating] = useState("");
   const [loading, setLoading] = useState(true);
 
-  const sellerId = session?.user?.id;
-
   useEffect(() => {
-    if (!sellerId) return;
+    if (isPending) return;
 
     const loadReviews = async () => {
       try {
         setLoading(true);
 
-        const data = await getSellerReviews(sellerId, {
+        const data = await getSellerReviews({
           productId: productId || undefined,
           rating: rating ? Number(rating) : undefined,
         });
@@ -36,7 +34,7 @@ export default function SellerReviewsPage() {
     };
 
     loadReviews();
-  }, [sellerId, productId, rating]);
+  }, [isPending, productId, rating]);
 
   const products = Array.from(
     new Map(

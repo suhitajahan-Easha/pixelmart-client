@@ -84,7 +84,6 @@ export interface SellerReviewFilters {
 }
 
 export const getSellerReviews = async (
-  sellerId: string,
   filters?: SellerReviewFilters
 ) => {
   const params = new URLSearchParams();
@@ -95,7 +94,7 @@ export const getSellerReviews = async (
   const query = params.toString();
 
   const response = await apiFetch<BuyerReview[]>(
-    `/reviews/seller/${sellerId}${query ? `?${query}` : ""}`
+    `/reviews/seller${query ? `?${query}` : ""}`
   );
 
   return response.data;
