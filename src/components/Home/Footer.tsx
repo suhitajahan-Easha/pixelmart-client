@@ -5,15 +5,22 @@ import {
   FaInstagram,
   FaLinkedinIn,
 } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
 
 const quickLinks = [
   { name: "Home", href: "/" },
   { name: "Explore Products", href: "/explore-product" },
+  { name: "About", href: "/about" },
   { name: "Become a Seller", href: "/become-a-seller" },
   { name: "Contact", href: "/contact" },
 ];
 
 const socialLinks = [
+  {
+    name: "X",
+    href: "#",
+    icon: FaXTwitter,
+  },
   {
     name: "Facebook",
     href: "#",
@@ -72,6 +79,17 @@ export default function Footer() {
           <p className="mt-4 max-w-md text-sm leading-7 text-[#A1A1AA]">
             Discover quality digital products, explore creative resources,
             and bring your ideas to life with PixelMart.
+          </p>
+
+          <p className="mt-3 text-xs text-[#A1A1AA]">
+            Support:{" "}
+            <a
+              href="mailto:support@pixelmart.dev"
+              className="text-[#C4B5FD] transition hover:text-white"
+            >
+              support@pixelmart.dev
+            </a>{" "}
+            • Dhaka, Bangladesh
           </p>
         </div>
 

@@ -314,6 +314,7 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [image, setImage] = useState("");
+  const [photoError, setPhotoError] = useState("");
   const [uploading, setUploading] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -326,6 +327,7 @@ export default function RegisterPage() {
       setUploading(true);
       const url = await uploadImage(file);
       setImage(url);
+      setPhotoError("");
       toast.success("Profile photo uploaded.");
     } catch (error) {
       toast.error(
@@ -346,6 +348,15 @@ export default function RegisterPage() {
     const name = (formData.get("name") as string).trim();
     const email = (formData.get("email") as string).trim();
     const password = formData.get("password") as string;
+
+    if (!image) {
+      const message = "Profile photo is required.";
+      setPhotoError(message);
+      toast.error(message);
+      return;
+    }
+
+    setPhotoError("");
 
     const passwordErrors: string[] = [];
 
@@ -445,12 +456,11 @@ export default function RegisterPage() {
 
               <div className="text-center sm:text-left">
                 <p className="text-sm font-medium text-gray-200">
-                  Profile Photo{" "}
-                  <span className="font-normal text-gray-500">(optional)</span>
+                  Profile Photo <span className="text-red-400">*</span>
                 </p>
 
                 <p className="mt-1 text-xs text-gray-400">
-                  Upload an image up to 5MB.
+                  Upload an image up to 5MB. Required for registration.
                 </p>
 
                 <div className="mt-2 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
@@ -484,7 +494,10 @@ export default function RegisterPage() {
                   {image && (
                     <button
                       type="button"
-                      onClick={() => setImage("")}
+                      onClick={() => {
+                        setImage("");
+                        setPhotoError("");
+                      }}
                       disabled={uploading || loading}
                       className="inline-flex items-center gap-1 rounded-lg bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-gray-300 transition hover:bg-white/[0.1] disabled:cursor-not-allowed disabled:opacity-60"
                     >
@@ -493,6 +506,10 @@ export default function RegisterPage() {
                     </button>
                   )}
                 </div>
+
+                {photoError && (
+                  <p className="mt-2 text-xs text-red-400">{photoError}</p>
+                )}
               </div>
             </div>
 

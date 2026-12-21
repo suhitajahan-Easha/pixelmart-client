@@ -60,10 +60,17 @@ const FeaturedProductCard = ({
         <div className="mt-2 flex items-center gap-1">
           <Star size={14} className="fill-yellow-400 text-yellow-400" />
           <span className="text-xs font-medium text-white">
-            {product.rating != null
-              ? product.rating.toFixed(1)
+            {product.totalReviews && product.totalReviews > 0
+              ? (product.averageRating ?? 0).toFixed(1)
               : "No ratings"}
           </span>
+
+          {product.totalReviews && product.totalReviews > 0 && (
+            <span className="text-xs text-[#A1A1AA]">
+              ({product.totalReviews}{" "}
+              {product.totalReviews === 1 ? "review" : "reviews"})
+            </span>
+          )}
         </div>
 
         {/* Price */}
