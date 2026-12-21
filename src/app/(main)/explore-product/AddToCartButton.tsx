@@ -20,8 +20,10 @@ export default function AddToCartButton({
   const [isAdded, setIsAdded] = useState(false);
 
   useEffect(() => {
-    setIsAdded(getCart().some((item) => item.productId === productId));
-  }, [productId]);
+    setIsAdded(
+      getCart(session?.user?.id).some((item) => item.productId === productId)
+    );
+  }, [productId, session?.user?.id]);
 
   const handleAddToCart = () => {
     if (isPending) return;
@@ -40,13 +42,13 @@ export default function AddToCartButton({
       return;
     }
 
-    if (getCart().some((item) => item.productId === productId)) {
+    if (getCart(session.user.id).some((item) => item.productId === productId)) {
       setIsAdded(true);
       router.push("/cart");
       return;
     }
 
-    addToCart(productId);
+    addToCart(productId, session.user.id);
     window.dispatchEvent(new Event("pixelmart-cart-updated"));
     setIsAdded(true);
     toast.success("Product added to cart!");

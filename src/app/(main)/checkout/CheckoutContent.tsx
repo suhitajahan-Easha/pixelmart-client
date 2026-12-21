@@ -65,7 +65,7 @@ export default function CheckoutPage() {
           return;
         }
 
-        const cart = getCart();
+        const cart = getCart(session.user.id);
         const productIds = Array.from(
           new Set(cart.map((item) => item.productId))
         );
@@ -133,7 +133,8 @@ export default function CheckoutPage() {
 
     // Cart checkout: clear the cart once the order and payment session exist
     if (!productId) {
-      clearCart();
+      clearCart(session.user.id);
+      window.dispatchEvent(new Event("pixelmart-cart-updated"));
     }
 
     // Redirect to Stripe

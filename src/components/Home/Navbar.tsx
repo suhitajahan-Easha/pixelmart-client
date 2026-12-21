@@ -194,7 +194,7 @@ export default function Navbar() {
 
   useEffect(() => {
     const refreshCartCount = () => {
-      setCartCount(getCart().length);
+      setCartCount(getCart(user?.id).length);
     };
 
     refreshCartCount();
@@ -205,7 +205,7 @@ export default function Navbar() {
       window.removeEventListener("storage", refreshCartCount);
       window.removeEventListener("pixelmart-cart-updated", refreshCartCount);
     };
-  }, [pathname]);
+  }, [pathname, user?.id]);
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";

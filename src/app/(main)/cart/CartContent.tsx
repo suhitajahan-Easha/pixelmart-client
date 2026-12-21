@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Trash2, ShoppingCart } from "lucide-react";
 import { toast } from "react-toastify";
+import { useSession } from "@/lib/auth-client";
 import {
   getCart,
   removeFromCart,
@@ -28,6 +29,8 @@ const getSellingPrice = (product: PublicProduct) => {
 
 export default function CartContent() {
   const router = useRouter();
+  const { data: session, isPending } = useSession();
+  const buyerId = session?.user?.id;
 
   const [products, setProducts] = useState<PublicProduct[]>([]);
   const [loading, setLoading] = useState(true);
@@ -35,17 +38,19 @@ export default function CartContent() {
   const [removingId, setRemovingId] = useState<string | null>(null);
 
   useEffect(() => {
+    if (isPending) return;
+
     const loadCart = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const cart = getCart();
+        const cart = getCart(buyerId);
 
         // Digital products are single-license items, so quantity is always 1.
         cart.forEach((item) => {
           if (item.quantity !== 1) {
-            updateCartQuantity(item.productId, 1);
+            updateCartQuantity(item.productId, 1, buyerId);
           }
         });
 
@@ -70,7 +75,7 @@ export default function CartContent() {
             available.push(result.value);
           } else {
             unavailableCount += 1;
-            removeFromCart(productIds[index]);
+            removeFromCart(productIds[index], buyerId);
           }
         });
 
@@ -92,11 +97,11 @@ export default function CartContent() {
     };
 
     loadCart();
-  }, []);
+  }, [buyerId, isPending]);
 
   const handleRemove = (productId: string) => {
     setRemovingId(productId);
-    removeFromCart(productId);
+    removeFromCart(productId, buyerId);
     setProducts((prev) => prev.filter((product) => product._id !== productId));
     setRemovingId(null);
     toast.success("Product removed from cart.");
@@ -139,7 +144,7 @@ export default function CartContent() {
 
   if (products.length === 0) {
     return (
-      <main className="flex min-h-[70vh] flex-col items-center justify-center gap-4 bg-[#0B0B12] px-4 text-center text-white">
+      <main className="flex min-h-[100vh] flex-col items-center justify-center gap-4 bg-[#0B0B12] px-4 text-center text-white">
         <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#8B5CF6]/30 bg-[#2D1B69] text-[#C4B5FD]">
           <ShoppingCart size={28} />
         </div>
