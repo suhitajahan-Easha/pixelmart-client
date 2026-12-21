@@ -1,12 +1,12 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "@/lib/auth-client";
 
 import { toast } from "react-toastify";
-import { addToCart } from "@/lib/cart";
+import { addToCart, getCart } from "@/lib/cart";
 
 interface AddToCartButtonProps {
   productId: string;
@@ -18,6 +18,10 @@ export default function AddToCartButton({
   const router = useRouter();
   const { data: session, isPending } = useSession();
   const [isAdded, setIsAdded] = useState(false);
+
+  useEffect(() => {
+    setIsAdded(getCart().some((item) => item.productId === productId));
+  }, [productId]);
 
   const handleAddToCart = () => {
     if (isPending) return;
@@ -36,13 +40,20 @@ export default function AddToCartButton({
       return;
     }
 
+    if (getCart().some((item) => item.productId === productId)) {
+      setIsAdded(true);
+      router.push("/cart");
+      return;
+    }
+
     addToCart(productId);
+    window.dispatchEvent(new Event("pixelmart-cart-updated"));
     setIsAdded(true);
     toast.success("Product added to cart!");
   };
 
   const handleProceedToCheckout = () => {
-    router.push(`/checkout?productId=${productId}`);
+    router.push("/cart");
   };
 
   return (
@@ -54,7 +65,7 @@ export default function AddToCartButton({
       {isPending
         ? "Please wait..."
         : isAdded
-          ? "Proceed to Checkout"
+          ? "Go to Cart"
           : "Add to Cart"}
     </button>
   );

@@ -233,6 +233,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import {
   submitSellerApplication,
@@ -306,33 +307,20 @@ export default function BecomeSellerPage() {
 
   if (sessionLoading || loading) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center bg-[#0B0B12] text-gray-400">
+      <div className="flex min-h-[100vh] items-center justify-center bg-[#0B0B12] text-gray-400">
         Loading...
       </div>
     );
   }
 
   if (!userId) {
-    return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center gap-4 bg-[#0B0B12] px-4 text-center text-white">
-        <h1 className="text-2xl font-bold">login required</h1>
-        <p className="text-gray-400">
-          Please login to apply for a seller account.
-        </p>
-        <Link
-          href="/login"
-          className="rounded-lg bg-[#8B5CF6] px-6 py-3 font-medium text-white hover:bg-purple-700"
-        >
-          logIn
-        </Link>
-      </div>
-    );
+    redirect("/login?callbackURL=/become-a-seller");
   }
 
   // Already a seller
   if (session.user.role === "seller") {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center bg-[#0B0B12] px-4 text-center text-white">
+      <div className="flex min-h-[100vh] flex-col items-center justify-center bg-[#0B0B12] px-4 text-center text-white">
         <h1 className="text-2xl font-bold">You are already a Seller!</h1>
         <p className="mt-2 text-gray-400">
           You already have a seller account on PixelMart.
@@ -350,7 +338,7 @@ export default function BecomeSellerPage() {
   // Admin cannot apply
   if (session.user.role === "admin") {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center bg-[#0B0B12] px-4 text-center text-white">
+      <div className="flex min-h-[100vh] flex-col items-center justify-center bg-[#0B0B12] px-4 text-center text-white">
         <h1 className="text-2xl font-bold">You are an Admin!</h1>
         <p className="mt-2 text-gray-400">
           Admin accounts cannot apply for seller accounts.

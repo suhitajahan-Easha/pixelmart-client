@@ -142,7 +142,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Menu,
   X,
@@ -150,9 +150,11 @@ import {
   LayoutDashboard,
   LogOut,
   ChevronDown,
+  ShoppingCart,
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
+import { getCart } from "@/lib/cart";
 
 import {
   DropdownMenu,
@@ -187,6 +189,23 @@ export default function Navbar() {
   const user = session?.user;
   const role = user?.role ?? "buyer";
   const dashboardPath = dashboardPaths[role];
+
+  const [cartCount, setCartCount] = useState(0);
+
+  useEffect(() => {
+    const refreshCartCount = () => {
+      setCartCount(getCart().length);
+    };
+
+    refreshCartCount();
+    window.addEventListener("storage", refreshCartCount);
+    window.addEventListener("pixelmart-cart-updated", refreshCartCount);
+
+    return () => {
+      window.removeEventListener("storage", refreshCartCount);
+      window.removeEventListener("pixelmart-cart-updated", refreshCartCount);
+    };
+  }, [pathname]);
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -264,73 +283,90 @@ export default function Navbar() {
           {isPending ? (
             <div className="h-10 w-24 animate-pulse rounded-lg bg-[#151522]" />
           ) : user ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <button
-                    type="button"
-                    className="flex h-10 items-center gap-2 rounded-xl border border-[#8B5CF6]/40 bg-[#2D1B69] px-2.5 text-white transition hover:bg-[#3B2580]"
-                  >
-                    <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#8B5CF6]">
-                      {user.image ? (
-                        <img
-                          src={user.image}
-                          alt={user.name}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <UserRound size={17} />
-                      )}
-                    </div>
-
-                    <span className="max-w-28 truncate text-sm font-medium">
-                      {user.name}
+            <>
+              {role === "buyer" && (
+                <Link
+                  href="/cart"
+                  aria-label="Cart"
+                  className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#8B5CF6]/40 bg-[#151522] text-[#C4B5FD] transition hover:bg-[#2D1B69]"
+                >
+                  <ShoppingCart size={19} />
+                  {cartCount > 0 && (
+                    <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#8B5CF6] px-1 text-[11px] font-semibold text-white">
+                      {cartCount}
                     </span>
+                  )}
+                </Link>
+              )}
 
-                    <ChevronDown size={16} className="text-[#C4B5FD]" />
-                  </button>
-                }
-              />
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <button
+                      type="button"
+                      className="flex h-10 items-center gap-2 rounded-xl border border-[#8B5CF6]/40 bg-[#2D1B69] px-2.5 text-white transition hover:bg-[#3B2580]"
+                    >
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#8B5CF6]">
+                        {user.image ? (
+                          <img
+                            src={user.image}
+                            alt={user.name}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <UserRound size={17} />
+                        )}
+                      </div>
 
-              <DropdownMenuContent
-                align="end"
-                className="w-60 border border-white/10 bg-[#151522] p-2 text-white"
-              >
-                <DropdownMenuGroup>
-                  <DropdownMenuLabel className="px-3 py-2">
-                    <p className="truncate text-sm font-semibold text-white">
-                      {user.name}
-                    </p>
-                    <p className="truncate text-xs font-normal text-[#A1A1AA]">
-                      {user.email}
-                    </p>
-                    <p className="mt-1 text-xs capitalize text-[#C4B5FD]">
-                      {role} account
-                    </p>
-                  </DropdownMenuLabel>
-                </DropdownMenuGroup>
+                      <span className="max-w-28 truncate text-sm font-medium">
+                        {user.name}
+                      </span>
 
-                <DropdownMenuSeparator className="bg-white/10" />
+                      <ChevronDown size={16} className="text-[#C4B5FD]" />
+                    </button>
+                  }
+                />
 
-                <DropdownMenuItem
-                  onClick={() => router.push(dashboardPath)}
-                  className="cursor-pointer gap-2 rounded-lg text-[#D4D4DC] focus:bg-[#2D1B69] focus:text-white"
+                <DropdownMenuContent
+                  align="end"
+                  className="w-60 border border-white/10 bg-[#151522] p-2 text-white"
                 >
-                  <LayoutDashboard size={16} />
-                  Dashboard
-                </DropdownMenuItem>
+                  <DropdownMenuGroup>
+                    <DropdownMenuLabel className="px-3 py-2">
+                      <p className="truncate text-sm font-semibold text-white">
+                        {user.name}
+                      </p>
+                      <p className="truncate text-xs font-normal text-[#A1A1AA]">
+                        {user.email}
+                      </p>
+                      <p className="mt-1 text-xs capitalize text-[#C4B5FD]">
+                        {role} account
+                      </p>
+                    </DropdownMenuLabel>
+                  </DropdownMenuGroup>
 
-                <DropdownMenuSeparator className="bg-white/10" />
+                  <DropdownMenuSeparator className="bg-white/10" />
 
-                <DropdownMenuItem
-                  onClick={handleLogout}
-                  className="cursor-pointer gap-2 rounded-lg text-red-400 focus:bg-red-500/10 focus:text-red-400"
-                >
-                  <LogOut size={16} />
-                  Logout
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                  <DropdownMenuItem
+                    onClick={() => router.push(dashboardPath)}
+                    className="cursor-pointer gap-2 rounded-lg text-[#D4D4DC] focus:bg-[#2D1B69] focus:text-white"
+                  >
+                    <LayoutDashboard size={16} />
+                    Dashboard
+                  </DropdownMenuItem>
+
+                  <DropdownMenuSeparator className="bg-white/10" />
+
+                  <DropdownMenuItem
+                    onClick={handleLogout}
+                    className="cursor-pointer gap-2 rounded-lg text-red-400 focus:bg-red-500/10 focus:text-red-400"
+                  >
+                    <LogOut size={16} />
+                    Logout
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
           ) : (
             <>
               <Link
@@ -423,6 +459,17 @@ export default function Navbar() {
                     <LayoutDashboard size={18} />
                     Dashboard
                   </Link>
+
+                  {role === "buyer" && (
+                    <Link
+                      href="/cart"
+                      onClick={() => setIsOpen(false)}
+                      className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#D4D4DC] transition hover:bg-[#2D1B69] hover:text-white"
+                    >
+                      <ShoppingCart size={18} />
+                      My Cart{cartCount > 0 ? ` (${cartCount})` : ""}
+                    </Link>
+                  )}
 
                   <button
                     onClick={handleLogout}
