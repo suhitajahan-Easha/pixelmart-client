@@ -120,7 +120,7 @@ export default function Footer() {
             </Link>
 
             <Link
-              href="/terms"
+              href="/term-conditions"
               className="text-sm text-[#A1A1AA] transition hover:text-[#C4B5FD]"
             >
               Terms & Conditions

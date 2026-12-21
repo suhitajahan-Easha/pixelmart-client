@@ -1,5 +1,8 @@
 
+"use client";
+
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { Star } from "lucide-react";
 import type { PublicProduct } from "@/services/product.service";
 
@@ -19,10 +22,14 @@ const FeaturedProductCard = ({
     : product.regularPrice;
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-[#151522] p-3 transition hover:border-[#8B5CF6]/40 sm:flex-row">
+    <motion.div
+      whileHover={{ y: -3 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-[#151522] p-3 transition-colors hover:border-[#8B5CF6]/40 sm:flex-row"
+    >
       {/* Thumbnail */}
       <Link
-        href={`/product/${product._id}`}
+        href={`/explore-product/${product._id}`}
         className="h-40 w-full shrink-0 overflow-hidden rounded-lg bg-[#292637] sm:h-28 sm:w-28"
       >
         <img
@@ -39,7 +46,7 @@ const FeaturedProductCard = ({
         </p>
 
         <Link
-          href={`/product/${product._id}`}
+          href={`/explore-product/${product._id}`}
           className="mt-1 line-clamp-1 text-sm font-semibold text-white transition hover:text-[#C4B5FD]"
         >
           {product.name}
@@ -75,12 +82,12 @@ const FeaturedProductCard = ({
         {/* View Details */}
         <Link
           href={`/explore-product/${product._id}`}
-          className="mt-3 inline-flex items-center justify-center rounded-lg bg-[#8B5CF6] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#7C3AED]"
+          className="mt-3 inline-flex items-center justify-center rounded-lg bg-[#8B5CF6] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#7C3AED] active:scale-[0.98]"
         >
           View Details →
         </Link>
       </div>
-    </div>
+    </motion.div>
   );
 };
 
