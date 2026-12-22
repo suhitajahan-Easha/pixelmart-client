@@ -479,7 +479,7 @@ export default function MyProductsPage() {
 
   if (isPending || loading) {
     return (
-      <div className="flex min-h-[400px] items-center justify-center bg-[#0B0B12]">
+      <div className="flex min-h-[100vh] items-center justify-center bg-[#0B0B12]">
         <div className="h-9 w-9 animate-spin rounded-full border-4 border-[#8B5CF6] border-t-transparent" />
       </div>
     );

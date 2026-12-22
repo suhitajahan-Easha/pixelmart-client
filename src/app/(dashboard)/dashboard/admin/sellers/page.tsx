@@ -132,7 +132,7 @@ export default function SellerApplicationsPage() {
 
   if (sessionLoading || loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center text-gray-400">
+      <div className="flex min-h-[100vh] items-center justify-center text-gray-400">
         Loading seller applications...
       </div>
     );

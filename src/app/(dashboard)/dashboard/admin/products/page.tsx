@@ -399,7 +399,7 @@ export default function AdminProductsPage() {
 
   if (isPending || loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center bg-[#0B0B12] text-[#A1A1AA]">
+      <div className="flex min-h-[100vh] items-center justify-center bg-[#0B0B12] text-[#A1A1AA]">
         Loading products...
       </div>
     );
